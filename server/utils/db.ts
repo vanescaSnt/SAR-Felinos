@@ -18,3 +18,9 @@ export function useDb() {
 
   return db
 }
+
+export async function closeDb() {
+  await pool?.end()
+  pool = undefined
+  db = undefined
+}
