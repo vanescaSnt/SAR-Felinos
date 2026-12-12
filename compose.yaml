@@ -23,6 +23,8 @@ services:
       target: migrator
     environment:
       DATABASE_URL: postgresql://${POSTGRES_USER:-sar_felinos_user}:${POSTGRES_PASSWORD:-sar_felinos_pass}@postgres-server:5432/${POSTGRES_DB:-sar_felinos}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@sarfelinos.local}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
     depends_on:
       postgres-server:
         condition: service_healthy

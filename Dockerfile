@@ -16,10 +16,10 @@ FROM deps AS build
 COPY . .
 RUN pnpm build
 
-# Imagem usada para aplicar as migrations (drizzle-kit)
+# Imagem usada para aplicar as migrations (drizzle-kit) e o seed inicial
 FROM deps AS migrator
 COPY . .
-CMD ["pnpm", "db:migrate"]
+CMD ["sh", "-c", "pnpm db:migrate && pnpm db:seed"]
 
 # Imagem final enxuta apenas com o output do Nitro
 FROM base AS runtime

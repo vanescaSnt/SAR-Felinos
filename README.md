@@ -32,7 +32,8 @@ Acesse `http://localhost:3000`.
 
 - O serviço `postgres-server` cria o database/usuário definidos em `POSTGRES_*`
   (padrão: `sar_felinos` / `sar_felinos_user`).
-- O serviço `migrator` aplica as migrations antes do app iniciar.
+- O serviço `migrator` aplica as migrations e executa o seed do administrador
+  inicial antes do app iniciar.
 - Os dados do banco ficam no volume `pgdata`.
 - Para derrubar tudo (mantendo os dados): `docker compose down`.
 - Para derrubar e apagar os dados: `docker compose down -v`.
@@ -45,6 +46,8 @@ Variáveis opcionais no `.env` para o Compose:
 | `POSTGRES_USER`     | `sar_felinos_user`  |
 | `POSTGRES_PASSWORD` | `sar_felinos_pass`  |
 | `POSTGRES_DB`       | `sar_felinos`       |
+| `ADMIN_EMAIL`       | `admin@sarfelinos.local` |
+| `ADMIN_PASSWORD`    | (vazio — seed é pulado)  |
 
 > O Compose expõe o banco apenas na rede interna. O `DATABASE_URL` usado pelos
 > containers é montado automaticamente.
@@ -99,8 +102,32 @@ Variáveis opcionais no `.env` para o Compose:
 | `pnpm typecheck`   | Checagem de tipos                      |
 | `pnpm db:generate` | Gera arquivos de migration             |
 | `pnpm db:migrate`  | Aplica migrations no banco             |
+| `pnpm db:seed`     | Cria/garante o administrador inicial   |
 | `pnpm db:push`     | Sincroniza schema sem migration        |
 | `pnpm db:studio`   | Abre o Drizzle Studio                  |
+
+## Administrador inicial
+
+O seed cria (ou garante) um funcionário administrador de forma **idempotente**.
+Configure as variáveis e execute:
+
+```bash
+# .env
+ADMIN_EMAIL=admin@sarfelinos.local
+ADMIN_PASSWORD=uma-senha-forte
+
+pnpm db:seed
+```
+
+- `ADMIN_PASSWORD` é obrigatória (mínimo de 8 caracteres). Sem ela, o seed apenas
+  avisa e não cria nada.
+- `ADMIN_EMAIL` é opcional (padrão `admin@sarfelinos.local`); o nome é sempre
+  `Administrador`.
+- Se o e-mail já existir como funcionário, a senha **não é alterada**; apenas
+  `admin = true` e o nome são garantidos.
+- Se o e-mail já pertencer a um cliente, o seed falha para não promover a conta.
+
+No Docker, o serviço `migrator` roda `db:migrate` e `db:seed` automaticamente.
 
 ## Estrutura
 
