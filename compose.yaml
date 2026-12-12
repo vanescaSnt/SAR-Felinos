@@ -1,0 +1,48 @@
+name: sar-felinos
+
+services:
+  postgres-server:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-sar_felinos_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-sar_felinos_pass}
+      POSTGRES_DB: ${POSTGRES_DB:-sar_felinos}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - pg_isready -U ${POSTGRES_USER:-sar_felinos_user} -d ${POSTGRES_DB:-sar_felinos}
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  migrator:
+    build:
+      context: .
+      target: migrator
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-sar_felinos_user}:${POSTGRES_PASSWORD:-sar_felinos_pass}@postgres-server:5432/${POSTGRES_DB:-sar_felinos}
+    depends_on:
+      postgres-server:
+        condition: service_healthy
+    restart: "no"
+
+  app:
+    build:
+      context: .
+      target: runtime
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-sar_felinos_user}:${POSTGRES_PASSWORD:-sar_felinos_pass}@postgres-server:5432/${POSTGRES_DB:-sar_felinos}
+      NUXT_APP_SECRET: "${NUXT_APP_SECRET:?Defina NUXT_APP_SECRET no arquivo .env (ex.: openssl rand -base64 32)}"
+      NITRO_HOST: 0.0.0.0
+      NITRO_PORT: 3000
+    ports:
+      - "${APP_PORT:-3000}:3000"
+    depends_on:
+      migrator:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+volumes:
+  pgdata:
