@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { clientes, users } from '~~/server/database/schema'
+import { ehViolacaoUnica } from '~~/server/utils/erros'
 
 const schema = z.object({
   nome: z.string().trim().min(3, 'Informe seu nome'),
@@ -54,12 +55,7 @@ export default defineEventHandler(async (event) => {
 
     return { id: user.id, email: user.email, tipo: user.tipo, nome }
   } catch (error) {
-    if (
-      error &&
-      typeof error === 'object' &&
-      'code' in error &&
-      error.code === '23505'
-    ) {
+    if (ehViolacaoUnica(error)) {
       throw createError({
         statusCode: 409,
         statusMessage: 'Este e-mail já está cadastrado'
