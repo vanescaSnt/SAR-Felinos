@@ -150,12 +150,62 @@ compose.yaml         # Postgres + migrator + app
 - `Dockerfile` — estágios `deps`, `build`, `migrator` e `runtime` (imagem final
   enxuta só com o output do Nitro).
 - `compose.yaml` — sobe `postgres-server` (healthcheck), roda `migrator`
-  (`drizzle-kit migrate`) e só então inicia o `app`.
+  (`drizzle-kit migrate` + `db:seed`) e só então inicia o `app`.
 
 ## Autenticação
 
 - `POST /api/auth/register` — cadastro de cliente
 - `POST /api/auth/login` — login
 - `POST /api/auth/logout` — logout
+- `GET /api/auth/me` — dados do usuário autenticado (401 sem sessão)
 - Sessão disponível via `useUserSession()` no cliente.
 - Rotas protegidas usam o middleware `auth` com `definePageMeta({ role })`.
+
+## Autorização (RBAC)
+
+As verificações de perfil são feitas **no servidor** e revalidam o usuário no
+banco a cada request protegido (tipo e flag `admin` atuais).
+
+- Sem sessão ou usuário removido → **401**.
+- Sessão válida com perfil insuficiente → **403**.
+
+Helpers em `server/utils/autorizacao.ts`:
+
+```ts
+export default defineAuthorizedHandler(['FUNCIONARIO'], async (event, user) => {
+  // user já autorizado e atualizado pelo banco
+})
+
+// Rotas exclusivas de administradores:
+export default defineAuthorizedHandler(
+  ['FUNCIONARIO'],
+  async (event, user) => {},
+  { somenteAdmin: true }
+)
+```
+
+Também disponíveis: `requireAuth`, `requireCliente`, `requireFuncionario`,
+`requireAdmin` e `requireRole`.
+
+### Endpoints protegidos
+
+| Perfil | Endpoints |
+| --- | --- |
+| Cliente | `GET /api/applications/mine`, `POST /api/applications` |
+| Funcionário | `GET/POST /api/admin/cats`, `PATCH/DELETE /api/admin/cats/:id`, `GET /api/admin/applications`, `PATCH /api/admin/applications/:id` |
+| Administrador | `GET/POST /api/admin/funcionarios`, `PATCH/DELETE /api/admin/funcionarios/:id` |
+
+### Fluxo de solicitações
+
+- Cliente solicita adoção ou apadrinhamento de um gato `DISPONIVEL`.
+- Não é permitida mais de uma solicitação ativa do mesmo cliente/gato/tipo.
+- Funcionário altera o status (`PENDENTE`, `EM_ANALISE`, `APROVADA`, `RECUSADA`).
+- Para adoções, o gato é atualizado automaticamente:
+  - `EM_ANALISE` → `EM_PROCESSO_ADOCAO`
+  - `APROVADA` → `ADOTADO`
+  - `RECUSADA`/`PENDENTE` → `DISPONIVEL` se não houver outra solicitação ativa.
+
+### Travas de administrador
+
+- Não é possível excluir a própria conta nem remover o próprio acesso de admin.
+- O sistema impede excluir/rebaixar o último administrador.
