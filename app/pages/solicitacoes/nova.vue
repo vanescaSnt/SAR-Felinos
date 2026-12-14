@@ -63,19 +63,19 @@ async function enviar() {
 </script>
 
 <template>
-  <section class="mx-auto max-w-lg space-y-4">
-    <h1 class="text-2xl font-bold">Solicitação de {{ tipoLabel }}</h1>
+  <section class="mx-auto max-w-lg space-y-4 text-[#27153d]">
+    <h1 class="text-center text-3xl font-bold">Solicitação de {{ tipoLabel }}</h1>
 
     <div
       v-if="gato"
-      class="rounded-lg border border-gray-200 bg-white p-4 text-sm"
+      class="rounded-3xl border border-[#f6b6b7] bg-[#ffebed] p-5 text-center text-sm"
     >
-      <p class="text-gray-500">Gato selecionado</p>
-      <p class="text-lg font-semibold">{{ gato.nome }}</p>
-      <p class="text-gray-600">{{ gato.idade }} ano(s) · {{ gato.cor }}</p>
+      <p class="text-[#27153d]/60">Gato selecionado</p>
+      <p class="text-xl font-bold">{{ gato.nome }}</p>
+      <p class="text-[#27153d]/75">{{ gato.idade }} ano(s) · {{ gato.cor }}</p>
       <p
         v-if="gato.status !== 'DISPONIVEL'"
-        class="mt-2 rounded-md bg-amber-50 px-3 py-2 text-amber-800"
+        class="mt-3 rounded-2xl bg-white px-4 py-3 font-semibold text-[#6b2233]"
       >
         Este gato não está disponível para novas solicitações.
       </p>
@@ -83,35 +83,35 @@ async function enviar() {
 
     <p
       v-if="!gatoValido || (!gato && gatoValido)"
-      class="rounded-md border border-dashed border-gray-300 bg-white p-8 text-center text-gray-600"
+      class="rounded-3xl border-2 border-dashed border-[#f6b6b7] bg-white p-8 text-center"
     >
       Gato não encontrado.
     </p>
 
     <form
       v-if="gato && gato.status === 'DISPONIVEL'"
-      class="space-y-4 rounded-lg border border-gray-200 bg-white p-6"
+      class="space-y-4 rounded-3xl border-2 border-[#f6b6b7] bg-white p-6"
       @submit.prevent="enviar"
     >
-      <label class="block text-sm">
+      <label class="block text-sm font-semibold">
         Telefone para contato
         <input
           v-model="form.telefone"
           type="tel"
           required
           minlength="8"
-          class="mt-1 w-full rounded-md border border-gray-300 px-3 py-2"
+          class="mt-1 w-full rounded-xl border border-[#f1cfd3] bg-[#fffafb] px-3 py-2.5 text-base font-normal focus:border-[#3e828e] focus:outline-none focus:ring-4 focus:ring-[#a6c9b6]/50"
         >
       </label>
 
-      <label class="block text-sm">
+      <label class="block text-sm font-semibold">
         Conte um pouco sobre você e por que quer este gato
         <textarea
           v-model="form.mensagem"
           rows="4"
           required
           minlength="10"
-          class="mt-1 w-full rounded-md border border-gray-300 px-3 py-2"
+          class="mt-1 w-full rounded-xl border border-[#f1cfd3] bg-[#fffafb] px-3 py-2.5 text-base font-normal focus:border-[#3e828e] focus:outline-none focus:ring-4 focus:ring-[#a6c9b6]/50"
         />
       </label>
 
@@ -122,13 +122,13 @@ async function enviar() {
       <button
         type="submit"
         :disabled="enviando"
-        class="w-full rounded-md bg-emerald-600 px-4 py-2 text-white hover:bg-emerald-700 disabled:opacity-60"
+        class="w-full rounded-full bg-[#35727d] px-4 py-2.5 font-semibold text-white hover:bg-[#2b5f69] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3e828e] disabled:opacity-60"
       >
         {{ enviando ? 'Enviando...' : `Solicitar ${tipoLabel.toLowerCase()}` }}
       </button>
     </form>
 
-    <NuxtLink :to="`/gatos/${gatoId}`" class="text-sm text-emerald-700 hover:underline">
+    <NuxtLink :to="`/gatos/${gatoId}`" class="text-sm font-semibold text-[#2b5f69] hover:underline">
       ← Voltar para o gato
     </NuxtLink>
   </section>
