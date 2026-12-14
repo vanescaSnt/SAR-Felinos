@@ -195,7 +195,7 @@ Também disponíveis: `requireAuth`, `requireCliente`, `requireFuncionario`,
 | Perfil | Endpoints |
 | --- | --- |
 | Cliente | `GET /api/applications/mine`, `POST /api/applications` |
-| Funcionário | `GET/POST /api/admin/cats`, `PATCH/DELETE /api/admin/cats/:id`, `POST /api/admin/uploads`, `GET /api/admin/applications`, `PATCH /api/admin/applications/:id` |
+| Funcionário | `GET/POST /api/admin/cats`, `PATCH/DELETE /api/admin/cats/:id`, `POST /api/admin/uploads`, `GET /api/admin/metrics`, `GET /api/admin/applications`, `PATCH /api/admin/applications/:id` |
 | Administrador | `GET/POST /api/admin/funcionarios`, `PATCH/DELETE /api/admin/funcionarios/:id` |
 
 ### Upload de fotos
@@ -210,6 +210,15 @@ Também disponíveis: `requireAuth`, `requireCliente`, `requireFuncionario`,
   nenhum outro gato referenciar o mesmo caminho.
 - Uploads feitos e não salvos no gato podem deixar arquivos órfãos; uma rotina
   de limpeza periódica não faz parte do escopo atual.
+
+### Visão geral (métricas)
+
+- `GET /api/admin/metrics` (funcionário) retorna os totais de gatos e clientes,
+  além da contagem de solicitações por status.
+- Todos os status são sempre retornados; quando não há solicitações, o valor é
+  `0`.
+- A página `/admin` consome esse endpoint e exibe os cards e o resumo por
+  status, com opção de atualizar.
 
 ### Fluxo de solicitações
 
