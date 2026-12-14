@@ -21,7 +21,13 @@ const statusLabel: Record<string, string> = {
     </NuxtLink>
 
     <div class="overflow-hidden rounded-3xl border border-[#f6b6b7] bg-white">
-      <div class="flex h-56 items-center justify-center bg-[#ffebed] text-6xl">
+      <img
+        v-if="gato.foto"
+        :src="gato.foto"
+        :alt="`Foto de ${gato.nome}`"
+        class="h-56 w-full object-cover sm:h-72"
+      >
+      <div v-else class="flex h-56 items-center justify-center bg-[#ffebed] text-6xl">
         🐈
       </div>
 

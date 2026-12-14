@@ -35,8 +35,9 @@ Acesse `http://localhost:3000`.
 - O serviço `migrator` aplica as migrations e executa o seed do administrador
   inicial antes do app iniciar.
 - Os dados do banco ficam no volume `pgdata`.
+- As fotos enviadas ficam no volume `uploads` (montado em `/data/uploads`).
 - Para derrubar tudo (mantendo os dados): `docker compose down`.
-- Para derrubar e apagar os dados: `docker compose down -v`.
+- Para derrubar e apagar os dados e as fotos: `docker compose down -v`.
 
 Variáveis opcionais no `.env` para o Compose:
 
@@ -68,6 +69,7 @@ Variáveis opcionais no `.env` para o Compose:
 
    - `DATABASE_URL`: string de conexão do PostgreSQL.
    - `NUXT_APP_SECRET`: chave base64 (ex.: openssl rand -base64 32) usada para selar a sessão.
+   - `UPLOAD_DIR` (opcional): diretório das fotos enviadas. Padrão: `.data/uploads`.
 
 3. Banco de dados no container `postgres-server`:
 
@@ -139,7 +141,8 @@ app/                 # Frontend Nuxt (páginas, layouts, middleware)
 server/
   api/               # Endpoints server-side
   database/          # Schema Drizzle e migrations
-  utils/             # Banco (Drizzle), senha (argon2) e autorização
+  routes/            # Rotas públicas (ex.: /uploads/:arquivo)
+  utils/             # Banco, senha, autorização e uploads
 shared/types/        # Tipagem da sessão e metadados de rota
 Dockerfile           # Build multi-stage (build, migrator, runtime)
 compose.yaml         # Postgres + migrator + app
@@ -192,8 +195,30 @@ Também disponíveis: `requireAuth`, `requireCliente`, `requireFuncionario`,
 | Perfil | Endpoints |
 | --- | --- |
 | Cliente | `GET /api/applications/mine`, `POST /api/applications` |
-| Funcionário | `GET/POST /api/admin/cats`, `PATCH/DELETE /api/admin/cats/:id`, `GET /api/admin/applications`, `PATCH /api/admin/applications/:id` |
+| Funcionário | `GET/POST /api/admin/cats`, `PATCH/DELETE /api/admin/cats/:id`, `POST /api/admin/uploads`, `GET /api/admin/metrics`, `GET /api/admin/applications`, `PATCH /api/admin/applications/:id` |
 | Administrador | `GET/POST /api/admin/funcionarios`, `PATCH/DELETE /api/admin/funcionarios/:id` |
+
+### Upload de fotos
+
+- `POST /api/admin/uploads` (funcionário) recebe `multipart/form-data` no campo
+  `file` e retorna `{ "caminho": "/uploads/<uuid>.<ext>" }`.
+- Formatos aceitos: **JPG, PNG e WebP**, com limite de **2 MB**. O tipo é
+  validado pela assinatura do arquivo (magic bytes), não só pelo nome.
+- `cats.foto` armazena o caminho retornado. As imagens são servidas
+  publicamente em `GET /uploads/:arquivo` com cache imutável.
+- Ao trocar a foto ou excluir um gato, o arquivo local antigo é removido se
+  nenhum outro gato referenciar o mesmo caminho.
+- Uploads feitos e não salvos no gato podem deixar arquivos órfãos; uma rotina
+  de limpeza periódica não faz parte do escopo atual.
+
+### Visão geral (métricas)
+
+- `GET /api/admin/metrics` (funcionário) retorna os totais de gatos e clientes,
+  além da contagem de solicitações por status.
+- Todos os status são sempre retornados; quando não há solicitações, o valor é
+  `0`.
+- A página `/admin` consome esse endpoint e exibe os cards e o resumo por
+  status, com opção de atualizar.
 
 ### Fluxo de solicitações
 
