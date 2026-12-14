@@ -69,8 +69,34 @@ async function logout() {
       <slot />
     </main>
 
-    <footer class="border-t-2 border-[#f6b6b7] bg-[#ffebed] px-4 py-4 text-center text-sm text-[#27153d]/70">
-      SAR Felinos — Sistema de gestão e adoção de gatos
+    <footer class="border-t-2 border-[#f6b6b7] bg-[#ffebed]">
+      <div class="mx-auto w-full max-w-5xl p-4 md:flex md:items-center md:justify-between">
+        <span class="block text-sm text-[#27153d]/70 sm:text-center">
+          © 2026 <NuxtLink to="/" class="hover:underline">SAR Felinos</NuxtLink>. Sistema de gestão e adoção de gatos.
+        </span>
+
+        <ul class="mt-3 flex flex-wrap items-center gap-4 text-sm font-medium text-[#27153d]/70 sm:justify-center md:mt-0 md:gap-6">
+          <li>
+            <NuxtLink to="/" class="hover:underline">Gatos</NuxtLink>
+          </li>
+
+          <li v-if="loggedIn && user?.tipo === 'CLIENTE'">
+            <NuxtLink to="/minhas-solicitacoes" class="hover:underline">Minhas solicitações</NuxtLink>
+          </li>
+          <li v-if="loggedIn && user?.tipo === 'FUNCIONARIO'">
+            <NuxtLink to="/admin" class="hover:underline">Painel</NuxtLink>
+          </li>
+
+          <template v-if="!loggedIn">
+            <li>
+              <NuxtLink to="/login" class="hover:underline">Entrar</NuxtLink>
+            </li>
+            <li>
+              <NuxtLink to="/cadastro" class="hover:underline">Cadastrar</NuxtLink>
+            </li>
+          </template>
+        </ul>
+      </div>
     </footer>
   </div>
 </template>
