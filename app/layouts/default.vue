@@ -9,23 +9,25 @@ async function logout() {
 </script>
 
 <template>
-  <div class="flex min-h-screen flex-col">
-    <header class="border-b border-gray-200 bg-white">
+  <div class="flex min-h-screen flex-col bg-[#fff8f9] text-[#27153d]">
+    <header class="border-b-2 border-[#f6b6b7] bg-[#ffebed]">
       <div
-        class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-4 px-4 py-4"
+        class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-4 px-4 py-3"
       >
-        <NuxtLink to="/" class="text-lg font-bold text-emerald-700">
-          🐱 SAR Felinos
+        <NuxtLink to="/" class="flex items-center gap-2 rounded-full text-xl font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3e828e]">
+          <span aria-hidden="true" class="flex h-10 w-10 items-center justify-center rounded-full bg-white">🐱</span>
+          SAR Felinos
         </NuxtLink>
 
-        <nav class="flex flex-wrap items-center gap-4 text-sm">
-          <NuxtLink to="/" class="hover:text-emerald-700">Gatos</NuxtLink>
+        <nav class="flex flex-wrap items-center gap-2 text-sm">
+          <NuxtLink to="/" class="rounded-full px-4 py-2 font-semibold hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3e828e]" exact-active-class="bg-white">Gatos</NuxtLink>
 
           <template v-if="loggedIn && user">
             <NuxtLink
               v-if="user.tipo === 'CLIENTE'"
               to="/minhas-solicitacoes"
-              class="hover:text-emerald-700"
+              class="rounded-full px-4 py-2 font-semibold hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3e828e]"
+              active-class="bg-white"
             >
               Minhas solicitações
             </NuxtLink>
@@ -33,16 +35,17 @@ async function logout() {
             <NuxtLink
               v-if="user.tipo === 'FUNCIONARIO'"
               to="/admin"
-              class="hover:text-emerald-700"
+              class="rounded-full px-4 py-2 font-semibold hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3e828e]"
+              active-class="bg-white"
             >
               Painel
             </NuxtLink>
 
-            <span class="text-gray-500">{{ user.nome }}</span>
+            <span class="px-2 text-[#27153d]/70">{{ user.nome }}</span>
 
             <button
               type="button"
-              class="rounded-md bg-gray-900 px-3 py-1.5 text-white hover:bg-gray-700"
+              class="rounded-full border-2 border-[#27153d] px-5 py-1.5 font-semibold hover:bg-[#27153d] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3e828e]"
               @click="logout"
             >
               Sair
@@ -50,10 +53,10 @@ async function logout() {
           </template>
 
           <template v-else>
-            <NuxtLink to="/login" class="hover:text-emerald-700">Entrar</NuxtLink>
+            <NuxtLink to="/login" class="rounded-full px-4 py-2 font-semibold hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3e828e]" active-class="bg-white">Entrar</NuxtLink>
             <NuxtLink
               to="/cadastro"
-              class="rounded-md bg-emerald-600 px-3 py-1.5 text-white hover:bg-emerald-700"
+              class="rounded-full bg-[#35727d] px-5 py-2 font-semibold text-white hover:bg-[#2b5f69] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3e828e]"
             >
               Cadastrar
             </NuxtLink>
@@ -66,7 +69,7 @@ async function logout() {
       <slot />
     </main>
 
-    <footer class="border-t border-gray-200 bg-white py-4 text-center text-sm text-gray-500">
+    <footer class="border-t-2 border-[#f6b6b7] bg-[#ffebed] px-4 py-4 text-center text-sm text-[#27153d]/70">
       SAR Felinos — Sistema de gestão e adoção de gatos
     </footer>
   </div>
