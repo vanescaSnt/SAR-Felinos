@@ -115,12 +115,12 @@ async function excluir(funcionario: Funcionario) {
 </script>
 
 <template>
-  <div class="space-y-5">
+  <div class="space-y-5 text-[#27153d]">
     <div class="flex flex-wrap items-center justify-between gap-3">
-      <h1 class="text-2xl font-bold">Funcionários</h1>
+      <h1 class="text-3xl font-bold">Funcionários</h1>
       <button
         type="button"
-        class="rounded-md bg-emerald-600 px-4 py-2 text-sm text-white hover:bg-emerald-700"
+        class="rounded-full bg-[#35727d] px-6 py-2.5 text-sm font-semibold text-white hover:bg-[#2b5f69] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3e828e]"
         @click="novo"
       >
         Novo funcionário
@@ -133,40 +133,40 @@ async function excluir(funcionario: Funcionario) {
 
     <form
       v-if="mostrarForm"
-      class="space-y-4 rounded-lg border border-gray-200 bg-white p-4"
+      class="mx-auto max-w-2xl space-y-4 rounded-3xl border-2 border-[#f6b6b7] bg-white p-5"
       @submit.prevent="salvar"
     >
-      <h2 class="text-lg font-semibold">
+      <h2 class="rounded-2xl bg-[#ffebed] px-4 py-3 text-center text-xl font-bold">
         {{ form.id ? 'Editar funcionário' : 'Cadastrar funcionário' }}
       </h2>
 
       <div class="grid gap-4 sm:grid-cols-2">
-        <label class="flex flex-col text-sm">
+        <label class="flex flex-col text-sm font-semibold">
           Nome
           <input
             v-model="form.nome"
             type="text"
             required
-            class="mt-1 rounded-md border border-gray-300 px-3 py-2"
+            class="mt-1 rounded-xl border border-[#f1cfd3] bg-[#fffafb] px-3 py-2.5 text-base font-normal focus:border-[#3e828e] focus:outline-none focus:ring-4 focus:ring-[#a6c9b6]/50"
           >
         </label>
-        <label class="flex flex-col text-sm">
+        <label class="flex flex-col text-sm font-semibold">
           E-mail
           <input
             v-model="form.email"
             type="email"
             required
-            class="mt-1 rounded-md border border-gray-300 px-3 py-2"
+            class="mt-1 rounded-xl border border-[#f1cfd3] bg-[#fffafb] px-3 py-2.5 text-base font-normal focus:border-[#3e828e] focus:outline-none focus:ring-4 focus:ring-[#a6c9b6]/50"
           >
         </label>
-        <label class="flex flex-col text-sm sm:col-span-2">
+        <label class="flex flex-col text-sm font-semibold sm:col-span-2">
           {{ form.id ? 'Nova senha (opcional)' : 'Senha' }}
           <input
             v-model="form.senha"
             type="password"
             :required="!form.id"
             minlength="8"
-            class="mt-1 rounded-md border border-gray-300 px-3 py-2"
+            class="mt-1 rounded-xl border border-[#f1cfd3] bg-[#fffafb] px-3 py-2.5 text-base font-normal focus:border-[#3e828e] focus:outline-none focus:ring-4 focus:ring-[#a6c9b6]/50"
           >
         </label>
         <label class="flex items-center gap-2 text-sm sm:col-span-2">
@@ -174,7 +174,7 @@ async function excluir(funcionario: Funcionario) {
             v-model="form.admin"
             type="checkbox"
             :disabled="editandoProprioUsuario"
-            class="h-4 w-4 rounded border-gray-300"
+            class="h-4 w-4 accent-[#35727d]"
           >
           Administrador
           <span v-if="editandoProprioUsuario" class="text-xs text-gray-500">
@@ -187,13 +187,13 @@ async function excluir(funcionario: Funcionario) {
         <button
           type="submit"
           :disabled="salvando"
-          class="rounded-md bg-emerald-600 px-4 py-2 text-sm text-white hover:bg-emerald-700 disabled:opacity-60"
+          class="rounded-full bg-[#35727d] px-6 py-2.5 text-sm font-semibold text-white hover:bg-[#2b5f69] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3e828e] disabled:opacity-60"
         >
           {{ salvando ? 'Salvando...' : 'Salvar' }}
         </button>
         <button
           type="button"
-          class="rounded-md border border-gray-300 px-4 py-2 text-sm hover:bg-gray-50"
+          class="rounded-full border border-[#f6b6b7] px-6 py-2.5 text-sm font-semibold hover:bg-[#ffebed] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3e828e]"
           @click="mostrarForm = false"
         >
           Cancelar
@@ -203,14 +203,14 @@ async function excluir(funcionario: Funcionario) {
 
     <p
       v-if="!funcionarios.length && !pending"
-      class="rounded-md border border-dashed border-gray-300 bg-white p-8 text-center text-gray-600"
+      class="rounded-3xl border-2 border-dashed border-[#f6b6b7] bg-white p-8 text-center"
     >
       Nenhum funcionário cadastrado.
     </p>
 
-    <div v-else class="overflow-x-auto rounded-lg border border-gray-200 bg-white">
-      <table class="min-w-full divide-y divide-gray-200 text-sm">
-        <thead class="bg-gray-50 text-left text-xs uppercase tracking-wide text-gray-500">
+    <div v-else class="overflow-x-auto rounded-3xl border border-[#f6b6b7] bg-white">
+      <table class="min-w-full text-sm">
+        <thead class="bg-[#ffebed] text-left">
           <tr>
             <th class="px-4 py-3">Nome</th>
             <th class="px-4 py-3">E-mail</th>
@@ -218,9 +218,9 @@ async function excluir(funcionario: Funcionario) {
             <th class="px-4 py-3 text-right">Ações</th>
           </tr>
         </thead>
-        <tbody class="divide-y divide-gray-100">
-          <tr v-for="funcionario in funcionarios" :key="funcionario.id">
-            <td class="px-4 py-3 font-medium">
+        <tbody class="divide-y divide-[#ffebed]">
+          <tr v-for="funcionario in funcionarios" :key="funcionario.id" class="hover:bg-[#fffafb]">
+            <td class="px-4 py-3 text-base font-semibold">
               {{ funcionario.nome }}
               <span
                 v-if="funcionario.id === user?.id"
@@ -234,10 +234,10 @@ async function excluir(funcionario: Funcionario) {
               <span
                 :class="
                   funcionario.admin
-                    ? 'bg-emerald-100 text-emerald-800'
-                    : 'bg-gray-100 text-gray-700'
+                    ? 'bg-[#a6c9b6]/50 text-[#1f4a3a]'
+                    : 'bg-[#27153d]/10'
                 "
-                class="rounded-full px-2 py-0.5 text-xs"
+                class="rounded-full px-3 py-1 text-xs font-semibold"
               >
                 {{ funcionario.admin ? 'Administrador' : 'Funcionário' }}
               </span>
@@ -246,7 +246,7 @@ async function excluir(funcionario: Funcionario) {
               <div class="flex justify-end gap-2">
                 <button
                   type="button"
-                  class="rounded-md border border-gray-300 px-3 py-1 text-xs hover:bg-gray-50"
+                  class="rounded-full border border-[#3e828e] px-4 py-1.5 text-xs font-semibold text-[#2b5f69] hover:bg-[#a6c9b6]/30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3e828e]"
                   @click="editar(funcionario)"
                 >
                   Editar
@@ -254,7 +254,7 @@ async function excluir(funcionario: Funcionario) {
                 <button
                   type="button"
                   :disabled="funcionario.id === user?.id"
-                  class="rounded-md border border-red-300 px-3 py-1 text-xs text-red-700 hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-40"
+                  class="rounded-full border border-red-300 px-4 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-40"
                   @click="excluir(funcionario)"
                 >
                   Excluir
