@@ -63,7 +63,14 @@ const statusLabel: Record<string, string> = {
         :to="`/gatos/${gato.id}`"
         class="overflow-hidden rounded-2xl border border-[#f6b6b7] bg-white transition hover:border-[#f6b6b7] hover:shadow-lg hover:shadow-[#f6b6b7]/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3e828e]"
       >
-        <div class="flex h-40 items-center justify-center bg-[#ffebed] text-4xl">
+        <img
+          v-if="gato.foto"
+          :src="gato.foto"
+          :alt="`Foto de ${gato.nome}`"
+          loading="lazy"
+          class="h-40 w-full object-cover"
+        >
+        <div v-else class="flex h-40 items-center justify-center bg-[#ffebed] text-4xl">
           🐈
         </div>
         <div class="space-y-1 p-4">
