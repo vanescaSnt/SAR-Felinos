@@ -36,6 +36,12 @@ const { data: gatos, refresh, pending } = await useFetch<Gato[]>(
 const mostrarForm = ref(false)
 const salvando = ref(false)
 const erro = ref('')
+const erroFoto = ref('')
+const enviandoFoto = ref(false)
+const arquivoFoto = ref<HTMLInputElement | null>(null)
+
+const TIPOS_FOTO = ['image/jpeg', 'image/png', 'image/webp']
+const LIMITE_FOTO = 2 * 1024 * 1024
 
 const form = reactive({
   id: null as number | null,
@@ -48,6 +54,12 @@ const form = reactive({
   status: 'DISPONIVEL' as Gato['status']
 })
 
+function limparInputFoto() {
+  if (arquivoFoto.value) {
+    arquivoFoto.value.value = ''
+  }
+}
+
 function limparForm() {
   Object.assign(form, {
     id: null,
@@ -59,6 +71,8 @@ function limparForm() {
     foto: '',
     status: 'DISPONIVEL'
   })
+  erroFoto.value = ''
+  limparInputFoto()
 }
 
 function novo() {
@@ -79,10 +93,65 @@ function editar(gato: Gato) {
     status: gato.status
   })
   erro.value = ''
+  erroFoto.value = ''
+  limparInputFoto()
   mostrarForm.value = true
 }
 
+function removerFoto() {
+  form.foto = ''
+  erroFoto.value = ''
+  limparInputFoto()
+}
+
+async function selecionarFoto(event: Event) {
+  const input = event.target as HTMLInputElement
+  const arquivo = input.files?.[0]
+
+  if (!arquivo) {
+    return
+  }
+
+  erroFoto.value = ''
+
+  if (!TIPOS_FOTO.includes(arquivo.type)) {
+    erroFoto.value = 'Use uma imagem JPG, PNG ou WebP.'
+    limparInputFoto()
+    return
+  }
+
+  if (arquivo.size > LIMITE_FOTO) {
+    erroFoto.value = 'A imagem deve ter no máximo 2 MB.'
+    limparInputFoto()
+    return
+  }
+
+  enviandoFoto.value = true
+
+  try {
+    const dados = new FormData()
+    dados.append('file', arquivo)
+
+    const resposta = await $fetch<{ caminho: string }>('/api/admin/uploads', {
+      method: 'POST',
+      body: dados
+    })
+
+    form.foto = resposta.caminho
+  } catch (error: any) {
+    erroFoto.value =
+      error?.data?.statusMessage || 'Não foi possível enviar a foto'
+  } finally {
+    enviandoFoto.value = false
+    limparInputFoto()
+  }
+}
+
 async function salvar() {
+  if (enviandoFoto.value) {
+    return
+  }
+
   salvando.value = true
   erro.value = ''
 
@@ -258,15 +327,54 @@ async function excluir(gato: Gato) {
             class="rounded-xl border border-[#f1cfd3] bg-[#fffafb] px-3 py-2.5 text-base font-normal text-[#27153d] placeholder:text-[#27153d]/45 focus:border-[#3e828e] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#a6c9b6]/50"
           >
         </label>
-        <label class="flex flex-col gap-1.5 text-sm font-semibold sm:col-span-2">
-          URL da foto
-          <input
-            v-model="form.foto"
-            type="text"
-            placeholder="https://..."
-            class="rounded-xl border border-[#f1cfd3] bg-[#fffafb] px-3 py-2.5 text-base font-normal text-[#27153d] placeholder:text-[#27153d]/45 focus:border-[#3e828e] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#a6c9b6]/50"
-          >
-        </label>
+        <div class="flex flex-col gap-1.5 text-sm font-semibold sm:col-span-2">
+          Foto
+          <div class="flex flex-col gap-3 rounded-xl border border-[#f1cfd3] bg-[#fffafb] p-3 font-normal">
+            <img
+              v-if="form.foto"
+              :src="form.foto"
+              alt="Prévia da foto"
+              class="h-40 w-full rounded-lg object-cover"
+            >
+            <div
+              v-else
+              class="flex h-40 items-center justify-center rounded-lg bg-[#ffebed] text-4xl"
+            >
+              🐈
+            </div>
+
+            <div class="flex flex-wrap items-center gap-3">
+              <input
+                ref="arquivoFoto"
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                :disabled="enviandoFoto"
+                class="block w-full max-w-sm text-sm font-normal file:mr-3 file:rounded-full file:border-0 file:bg-[#35727d] file:px-4 file:py-2 file:text-sm file:font-semibold file:text-white hover:file:bg-[#2b5f69] disabled:opacity-60"
+                @change="selecionarFoto"
+              >
+              <button
+                v-if="form.foto"
+                type="button"
+                class="rounded-full border border-red-300 px-4 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3e828e]"
+                @click="removerFoto"
+              >
+                Remover foto
+              </button>
+              <span v-if="enviandoFoto" class="text-xs font-semibold text-[#2b5f69]">
+                Enviando...
+              </span>
+            </div>
+
+            <p class="text-xs text-[#27153d]/60">JPG, PNG ou WebP, até 2 MB.</p>
+
+            <p
+              v-if="erroFoto"
+              class="rounded-md bg-red-50 px-3 py-2 text-xs text-red-700"
+            >
+              {{ erroFoto }}
+            </p>
+          </div>
+        </div>
         <label class="flex flex-col gap-1.5 text-sm font-semibold sm:col-span-2">
           Descrição
           <textarea
@@ -288,10 +396,16 @@ async function excluir(gato: Gato) {
         </button>
         <button
           type="submit"
-          :disabled="salvando"
+          :disabled="salvando || enviandoFoto"
           class="rounded-full bg-[#35727d] px-8 py-2.5 text-sm font-semibold text-white hover:bg-[#2b5f69] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#27153d] disabled:opacity-60"
         >
-          {{ salvando ? 'Salvando...' : 'Salvar gato' }}
+          {{
+            enviandoFoto
+              ? 'Enviando foto...'
+              : salvando
+                ? 'Salvando...'
+                : 'Salvar gato'
+          }}
         </button>
       </div>
     </form>
@@ -308,6 +422,7 @@ async function excluir(gato: Gato) {
         <thead class="bg-[#ffebed] text-left">
           <tr>
             <th class="px-4 py-3">Nome</th>
+            <th class="px-4 py-3">Foto</th>
             <th class="px-4 py-3">Idade</th>
             <th class="px-4 py-3">Cor</th>
             <th class="px-4 py-3">Status</th>
@@ -317,6 +432,16 @@ async function excluir(gato: Gato) {
         <tbody class="divide-y divide-[#ffebed]">
           <tr v-for="gato in gatos" :key="gato.id" class="hover:bg-[#fffafb]">
             <td class="px-4 py-3 text-base font-semibold">{{ gato.nome }}</td>
+            <td class="px-4 py-3">
+              <img
+                v-if="gato.foto"
+                :src="gato.foto"
+                :alt="`Foto de ${gato.nome}`"
+                loading="lazy"
+                class="h-10 w-10 rounded-lg object-cover"
+              >
+              <span v-else class="text-[#27153d]/40">—</span>
+            </td>
             <td class="px-4 py-3">{{ gato.idade }} ano(s)</td>
             <td class="px-4 py-3">{{ gato.cor }}</td>
             <td class="px-4 py-3">
