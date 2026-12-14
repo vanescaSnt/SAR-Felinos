@@ -43,9 +43,9 @@ const tipoLabel: Record<TipoSolicitacao, string> = {
 }
 
 const statusClasse: Record<StatusSolicitacao, string> = {
-  PENDENTE: 'bg-amber-100 text-amber-800',
-  EM_ANALISE: 'bg-blue-100 text-blue-800',
-  APROVADA: 'bg-emerald-100 text-emerald-800',
+  PENDENTE: 'bg-[#f6b6b7]/60 text-[#6b2233]',
+  EM_ANALISE: 'bg-[#27153d]/10 text-[#27153d]',
+  APROVADA: 'bg-[#a6c9b6]/50 text-[#1f4a3a]',
   RECUSADA: 'bg-red-100 text-red-800'
 }
 
@@ -55,12 +55,12 @@ function formatarData(valor: string) {
 </script>
 
 <template>
-  <section class="space-y-5">
+  <section class="space-y-5 text-[#27153d]">
     <div class="flex flex-wrap items-center justify-between gap-3">
       <h1 class="text-2xl font-bold">Minhas solicitações</h1>
       <NuxtLink
         to="/"
-        class="rounded-md border border-emerald-600 px-4 py-2 text-sm text-emerald-700 hover:bg-emerald-50"
+        class="rounded-full border-2 border-[#35727d] px-5 py-2 text-sm font-semibold text-[#2b5f69] hover:bg-[#a6c9b6]/30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3e828e]"
       >
         Ver gatos disponíveis
       </NuxtLink>
@@ -68,7 +68,7 @@ function formatarData(valor: string) {
 
     <p
       v-if="!solicitacoes.length && !pending"
-      class="rounded-md border border-dashed border-gray-300 bg-white p-8 text-center text-gray-600"
+      class="rounded-3xl border-2 border-dashed border-[#f6b6b7] bg-white p-8 text-center"
     >
       Você ainda não possui solicitações.
     </p>
@@ -77,29 +77,29 @@ function formatarData(valor: string) {
       <article
         v-for="solicitacao in solicitacoes"
         :key="solicitacao.id"
-        class="rounded-lg border border-gray-200 bg-white p-4"
+        class="rounded-2xl border border-[#f6b6b7] bg-white p-5"
       >
         <div class="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <p class="text-sm text-gray-500">
+            <p class="text-sm text-[#27153d]/60">
               #{{ solicitacao.id }} · {{ formatarData(solicitacao.createdAt) }}
             </p>
-            <h2 class="text-lg font-semibold">
+            <h2 class="text-xl font-bold">
               <NuxtLink
                 :to="`/gatos/${solicitacao.gato.id}`"
-                class="hover:text-emerald-700"
+                class="hover:text-[#35727d] hover:underline"
               >
                 {{ solicitacao.gato.nome }}
               </NuxtLink>
             </h2>
-            <p class="text-sm text-gray-600">
+            <p class="text-sm text-[#27153d]/75">
               {{ tipoLabel[solicitacao.tipo] }} · {{ solicitacao.gato.cor }}
             </p>
           </div>
 
           <span
             :class="statusClasse[solicitacao.status]"
-            class="rounded-full px-3 py-1 text-xs font-medium"
+            class="rounded-full px-3 py-1 text-xs font-semibold"
           >
             {{ statusLabel[solicitacao.status] }}
           </span>
@@ -107,7 +107,7 @@ function formatarData(valor: string) {
 
         <p
           v-if="solicitacao.dadosFormulario?.mensagem"
-          class="mt-3 whitespace-pre-line text-sm text-gray-700"
+          class="mt-3 whitespace-pre-line break-words rounded-2xl bg-[#fff8f9] p-4 text-sm"
         >
           {{ solicitacao.dadosFormulario.mensagem }}
         </p>
