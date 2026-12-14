@@ -37,10 +37,13 @@ services:
     environment:
       DATABASE_URL: postgresql://${POSTGRES_USER:-sar_felinos_user}:${POSTGRES_PASSWORD:-sar_felinos_pass}@postgres-server:5432/${POSTGRES_DB:-sar_felinos}
       NUXT_APP_SECRET: "${NUXT_APP_SECRET:?Defina NUXT_APP_SECRET no arquivo .env (ex.: openssl rand -base64 32)}"
+      UPLOAD_DIR: /data/uploads
       NITRO_HOST: 0.0.0.0
       NITRO_PORT: 3000
     ports:
       - "${APP_PORT:-3000}:3000"
+    volumes:
+      - uploads:/data/uploads
     depends_on:
       migrator:
         condition: service_completed_successfully
@@ -48,3 +51,4 @@ services:
 
 volumes:
   pgdata:
+  uploads:
